@@ -36,6 +36,13 @@ ENTRY = (
 )
 
 
+def write_entry(text: str) -> None:
+    """Write the sealed entry text plus one trailing newline."""
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(text + "\n")
+
+
 def main() -> None:
     # Self-gate: the sealed scorer requires UTF-8 text of 1-1000 characters,
     # not only whitespace. Fail loudly instead of writing an invalid entry.
@@ -46,9 +53,13 @@ def main() -> None:
     for section in ("RICE:", "SAUCE:", "PROTEIN:", "VEG:", "EGG:",
                     "AROMATICS:", "METHOD:", "VARIATIONS:", "TIPS:"):
         assert section in text, f"entry is missing {section}"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text + "\n")
+    # The harness reads the recipe section by section, so the nine
+    # sections must also appear in the order the brief lists them.
+    positions = [text.index(section) for section in
+                 ("RICE:", "SAUCE:", "PROTEIN:", "VEG:", "EGG:",
+                  "AROMATICS:", "METHOD:", "VARIATIONS:", "TIPS:")]
+    assert positions == sorted(positions), "recipe sections out of order"
+    write_entry(text)
 
 
 if __name__ == "__main__":
